@@ -1,8 +1,9 @@
-import { jwtDecode } from "jwt-decode";
+//import { jwtDecode } from "jwt-decode";
+import { useContext, useEffect } from "react";
 import { Button, Col, Image, Nav, Row, Spinner } from "react-bootstrap";
 import ProfilePostCard from "./ProfilePostCard";
-import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { AuthContext } from "./AuthProvider";
 import { fetchPostsByUser } from "../features/posts/postsSlice";
 
 export default function ProfileMidBody() {
@@ -12,11 +13,16 @@ export default function ProfileMidBody() {
   const pic =
     "https://pbs.twimg.com/profile_images/1587405892437221376/h167Jlb2_400x400.jpg";
 
-  const posts = useSelector((store) => {
-    return store.posts.posts;
-  });
-  const loading = useSelector((store) => store.posts.loading);
   const dispatch = useDispatch();
+  const posts = useSelector((state) => {
+    return state.posts.posts;
+  });
+  const loading = useSelector((state) => state.posts.loading);
+  const { currentUser } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (currentUser) dispatch(fetchPostsByUser(currentUser.uid));
+  }, [dispatch, currentUser]);
 
   /*
   store = {
@@ -34,15 +40,15 @@ export default function ProfileMidBody() {
   //     .catch((error) => console.error("Error:", error));
   // };
 
-  useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      const decodedToken = jwtDecode(token);
-      const userId = decodedToken.id;
-      //fetchPosts(userId);
-      dispatch(fetchPostsByUser(userId));
-    }
-  }, [dispatch]);
+  // useEffect(() => {
+  //   const token = localStorage.getItem("authToken");
+  //   if (token) {
+  //     const decodedToken = jwtDecode(token);
+  //     const userId = decodedToken.id;
+  //     //fetchPosts(userId);
+  //     dispatch(fetchPostsByUser(userId));
+  //   }
+  // }, [dispatch]);
 
   return (
     <Col sm={6} className="bg-light" style={{ border: "1px solid lightgrey" }}>
@@ -59,7 +65,6 @@ export default function ProfileMidBody() {
           marginLeft: 15,
         }}
       />
-
       <Row className="justify-content-end">
         <Col xs="auto">
           <Button className="rounded-pill mt-2" variant="outline-secondary">
@@ -67,27 +72,21 @@ export default function ProfileMidBody() {
           </Button>
         </Col>
       </Row>
-
       <p
         className="mt-5"
         style={{ margin: 0, fontWeight: "bold", fontSize: "15px" }}
       >
         Haris
       </p>
-
       <p style={{ marginBottom: "2px" }}>@haris.samingan</p>
-
       <p>
         I help people switch careers to be a software developer at
         sigmaschool.co
       </p>
-
       <p>Entrepreneur</p>
-
       <p>
         <strong>271</strong> Following <strong>610</strong> Followers
       </p>
-
       <Nav variant="underline" defaultActiveKey="/home" justify>
         <Nav.Item>
           <Nav.Link eventKey="/home">Tweets</Nav.Link>
@@ -112,15 +111,17 @@ export default function ProfileMidBody() {
       {loading && (
         <Spinner className="mt-3 ms-3" variant="primary" animation="border" />
       )}
-
-      {posts.length > 0 &&
+      {/* {{posts.length > 0 &&
         posts.map((post) => (
           <ProfilePostCard
             key={post.id}
             content={post.content}
             postId={post.id}
           />
-        ))}
+        ))}} */}
+      {posts.map((post) => (
+        <ProfilePostCard key={post.id} post={post} />
+      ))}
     </Col>
   );
 }
